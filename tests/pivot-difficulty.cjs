@@ -1,0 +1,76 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const gameModule = {exports:{}};
+vm.runInThisContext('(function(module){'+fs.readFileSync(path.join(__dirname,'../game/game.js'),'utf8')+'\n})')(gameModule);
+const G = gameModule.exports;
+const starter = G.starterIds;
+const base = G.quickDuelSettings(starter);
+assert.equal(base.points, 0);
+assert.equal(base.label, 'Standard');
+assert.equal(base.aiNoise, 6.5);
+assert.deepEqual(base.deck,G.vanguard);
+const tiers = [
+ ['a3',...starter.slice(1)],
+ ['a3','a8',...starter.slice(2)],
+ ['a15',...starter.slice(1)],
+ ['a15','a3',...starter.slice(2)],
+ ['a15','a3','a8','a11','a13','a29']
+].map(G.quickDuelSettings);
+assert.deepEqual(tiers.map(x=>x.points),[1,2,3,4,8]);
+assert.deepEqual(tiers.map(x=>x.deck.filter((c,i)=>c.power>G.vanguard[i].power).length),[0,1,1,2,3]);
+for(let i=1;i<tiers.length;i++) assert(tiers[i].aiNoise<tiers[i-1].aiNoise);
+assert.equal(tiers[4].aiNoise,3.8);
+assert.deepEqual(G.quickDuelSettings(['a15','a16',...starter.slice(2)]),base);
+assert.deepEqual(G.vanguard.map(c=>c.power),[8,7,6,6,5,4]);
+assert.equal(G.deal(()=>.5,starter,G.vanguard).aiNoise,6.5);
+let s=G.deal(()=>.5,starter,base.deck,base.aiNoise);
+assert.equal(s.pivotUsed,false);
+assert.equal(G.pivotEligible(s,'a2'),false);
+assert.equal(G.pivotEligible(s,'a4'),true);
+assert.equal(G.pivotEligible({...s,turn:'enemy'},'a4'),false);
+assert.equal(G.pivotEligible({...s,pending:[{}]},'a4'),false);
+assert.equal(G.resolvePivot(s,'a4',0),null);
+assert.equal(G.resolvePivot(s,'never',1),null);
+assert.equal(G.resolvePivot(s,'a2',1),null);
+const fail=G.resolvePivot(s,'a4');
+assert.equal(fail.success,false);
+assert.equal(fail.state.pivotUsed,true);
+assert.deepEqual(fail.state.player,s.player);
+assert.equal(G.resolvePivot(fail.state,'a4',1),null);
+const rotated=G.resolvePivot(s,'a4',-1);
+assert.equal(rotated.success,true);
+assert.deepEqual(rotated.card.arrows,['e']);
+assert.deepEqual(G.resolvePivot(s,'a4',1).card.arrows,['w']);
+assert.equal(rotated.card.power,7);
+assert.equal(rotated.state.moves,0);
+assert.equal(rotated.state.turn,'player');
+assert.strictEqual(rotated.state.board,s.board);
+assert.deepEqual(G.academy.find(c=>c.id==='a4').arrows,['s']);
+assert.equal(G.pivotEligible(rotated.state),false);
+const board=s.board.slice();
+board[1]={card:G.vanguard[5],owner:'enemy'};
+const move=G.move({...rotated.state,board}, 'a4', 0);
+assert.deepEqual(move.captured,[1]);
+assert.deepEqual(move.state.board[0].card.arrows,['e']);
+assert.equal(move.state.pivotUsed,true);
+assert.equal(move.state.moves,1);
+const frozen={...G.academy[6],arrows:['w'],frozenArrows:['n','w'],frozenDirection:'n'};
+const turned=G.rotateCard(frozen,1);
+assert.deepEqual(turned.arrows,['n']);
+assert.deepEqual(turned.frozenArrows,['e','n']);
+assert.equal(turned.frozenDirection,'e');
+assert.deepEqual(frozen.arrows,['w']);
+assert.equal(G.rotateCard(G.academy[29],1).tier,'A');
+assert.deepEqual(G.passiveFor(G.rotateCard(G.academy[29],1)),G.passiveFor(G.academy[29]));
+for(const r of [()=>0,()=>.25,()=>.999]) for(const a of G.pivotStartAngles(r)) assert(Math.abs(G.pivotDelta(a,0))>14);
+assert.equal(G.PIVOT_TIME,6000);
+assert.deepEqual([104,72,40,0,140].map(G.pivotRingAt),[0,1,2,-1,-1]);
+assert.equal(G.pivotDelta(359,1),2);
+assert.equal(G.pivotDelta(1,359),-2);
+assert.deepEqual(G.pivotRotate(0,350,3),{locked:true,angle:0});
+assert.deepEqual(G.pivotRotate(1,90,15),{locked:false,angle:105});
+assert.deepEqual(G.pivotRotate(2,90,-90),{locked:true,angle:0});
+console.log('Pivot and ranked squad difficulty passed.');

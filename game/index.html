@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132c40"><title>Tetrattack – Card Duel</title>
+<meta name="description" content="Tetrattack: an original quick tactical card duel.">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/tetrattack-v1-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/tetrattack-v1-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/tetrattack-v1-apple-180.png">
+
+<link rel="preload" href="/fonts/teko-latin-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=46">
+
+
+</head><body class="native-android">
+<div class="battle-ambience" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="bootSave" class="boot-save" role="status"><div><strong>TETRATTACK</strong><span id="bootMessage">Loading your saved progress…</span><button id="bootRetry" class="primary" type="button" hidden>Retry loading save</button></div></div><div class="app">
+<header class="top"><div class="brand"><img class="emblem" src="/icons/tetrattack-v1-192.png" width="40" height="40" alt="" aria-hidden="true"><div><h1>TETR<span>ATTACK</span></h1><div class="subtitle">CARD DUEL</div></div></div><div class="header-tools"><button type="button" class="icon-btn" data-open-backup title="Save backup" aria-label="Save backup">⤓</button><button class="icon-btn home-icon" id="goHome" aria-label="Home" title="Home" hidden>⌂</button><button type="button" class="icon-btn sound-toggle" id="soundToggle" aria-label="Audio settings" aria-haspopup="dialog" aria-pressed="true" title="Audio settings"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="sound-waves"><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></g><g class="sound-off"><path d="m15 9 6 6m0-6-6 6"/></g></svg></button><button class="icon-btn" id="help" aria-label="How to play" title="How to play">?</button></div></header>
+<main>
+<section id="homeScreen" class="home-screen" aria-label="Academy headquarters" hidden>
+ <div class="home-hero" id="homeHero">
+  <div class="home-scene" aria-hidden="true"></div>
+  <div class="home-operator-frame"><img id="homePortrait" class="home-portrait" alt="" decoding="async"></div>
+  <div class="home-light" aria-hidden="true"></div><button id="homeTalk" class="home-talk" type="button" aria-label="Talk to home operator"></button>
+  <div class="home-hero-top"><span class="home-location"><i></i> ACADEMY HQ</span><button id="chooseOperator" class="home-change" type="button">Change operator</button></div>
+  <div class="home-operator-copy">
+   <span id="homeRole" class="home-role"></span><h2 id="homeName"></h2><div id="homeBond" class="home-bond"></div>
+   <p id="homeGreeting" aria-live="polite"></p>
+  </div>
+ </div>
+ <section class="home-toolbar" aria-label="Game progress"><div><strong id="homeTickets">0</strong><small>Tickets</small></div><div><strong id="homeStars">0 / 75</strong><small>Campaign stars</small></div><div><strong id="homeOwned">6 / 29</strong><small>Operators</small></div></section>
+ <div class="home-actions">
+  <button id="homeCampaign" class="home-action home-campaign"><span><small>THE VANGUARD OFFENSIVE</small><strong>Campaign</strong><em id="homeNextMission"></em></span><b aria-hidden="true">✦</b></button>
+  <button id="homeResume" class="home-action home-quick" hidden><span><strong>Resume duel</strong><em>Your current match</em></span><b aria-hidden="true">▶</b></button>
+  <button id="homeQuick" class="home-action home-quick"><span><strong>Quick duel</strong><em>Play a regular match</em></span><b aria-hidden="true">⚔</b></button>
+  <button id="homeComms" class="home-action home-comms"><span><strong>Comms</strong><em>Message your operators</em></span><b aria-hidden="true">♥</b></button>
+  <div class="home-utilities"><button id="homeSquad" class="secondary">Squad</button><button id="homeRecruit" class="secondary">Recruit</button><button id="homeDossiers" class="secondary">Dossiers</button><button id="homeGallery" class="secondary">Gallery</button></div>
+ </div>
+</section>
+<section id="battleScreen" hidden>
+<section class="scorebar" aria-label="Match score"><div class="score team blue"><span class="team-label">ACADEMY</span><strong id="pScore">0</strong><span class="small" id="pRemaining">6 cards</span></div><div class="match"><span class="match-chip" id="turnBadge">YOUR TURN</span><span class="progress" id="progress">0 / 12 placed</span></div><div class="score team red"><span class="team-label">VANGUARD</span><strong id="eScore">0</strong><span class="small" id="eRemaining">6 cards</span></div></section>
+<section class="battlefield" aria-label="Playing field"><div id="bossBattleIntel" class="boss-battle-intel" hidden><button id="bossBattleInfo" type="button"></button><span id="bossBattleStatus"></span></div><div class="field-head"><span class="field-label" id="fieldName">RUINED CITY</span><span id="roundInfo" class="field-sub">You go first</span></div><div class="board" id="board" role="group" aria-label="Tactical board: 3 rows, 4 columns"></div><div class="message-row" id="messageRow"><div class="message" id="message" role="status" aria-live="polite">Choose a card, then tap an empty space.</div><div class="dialogue-bubble" id="dialogueBubble" hidden role="status" aria-live="polite"><div class="dialogue-face" id="dialogueFace" aria-hidden="true"></div><span id="dialogueName" class="dialogue-name"></span><span id="dialogueText" class="dialogue-text"></span></div></div><div class="clash-panel" id="clashPanel" role="dialog" aria-labelledby="clashTitle" hidden>
+  <div class="clash-card">
+    <div class="clash-label">EQUAL POWER</div>
+    <h2 id="clashTitle">Tactical clash</h2>
+    <div class="clash-versus"><div class="clash-side" id="clashAttacker"><span id="clashAttackerName"></span><strong id="clashAttack"></strong><small>Attacker</small></div><span class="clash-vs">VS</span><div class="clash-side" id="clashDefender"><span id="clashDefenderName"></span><strong id="clashDefense"></strong><small>Defender</small></div></div>
+    <div id="rpsChoicePanel" class="rps-choices" role="group" aria-label="Choose rock, paper or scissors">
+      <button type="button" class="rps-choice" data-choice="rock"><span class="rps-icon rps-rock" aria-hidden="true"><i></i><i></i></span><strong>Rock</strong><small>Beats scissors</small></button>
+      <button type="button" class="rps-choice" data-choice="paper"><span class="rps-icon rps-paper" aria-hidden="true"><i></i><i></i></span><strong>Paper</strong><small>Beats rock</small></button>
+      <button type="button" class="rps-choice" data-choice="scissors"><span class="rps-icon rps-scissors" aria-hidden="true"><i></i><i></i></span><strong>Scissors</strong><small>Beats paper</small></button>
+    </div>
+    <div id="rpsReveal" class="rps-reveal" hidden>
+      <div id="rpsPlayer" class="rps-reveal-side player"><span>ACADEMY</span><div id="rpsPlayerIcon" class="rps-reveal-icon"><span class="rps-icon rps-sealed" aria-hidden="true"></span></div><strong id="rpsPlayerName">Locked</strong></div>
+      <span class="rps-reveal-vs">VS</span>
+      <div id="rpsEnemy" class="rps-reveal-side enemy"><span>VANGUARD</span><div id="rpsEnemyIcon" class="rps-reveal-icon"><span class="rps-icon rps-sealed" aria-hidden="true"></span></div><strong id="rpsEnemyName">Locked</strong></div>
+    </div>
+    <div class="rps-status" id="clashStatus" role="status" aria-live="polite">Choose your move.</div>
+  </div>
+</div><div class="overdrive-panel" id="overdrivePanel" role="dialog" aria-labelledby="overdriveTitle" hidden>
+  <div class="overdrive-card">
+    <div class="od-kicker">⚡ OVERDRIVE</div>
+    <h2 id="overdriveTitle">Timing strike</h2>
+    <p id="odCardName" class="od-unit"></p>
+    <div class="od-dial" aria-hidden="true">
+      <div class="od-ring"></div><div class="od-ticks"></div>
+      <div class="od-center"><span class="od-bolt">ϟ</span><strong id="odDialLabel">STOP</strong><small id="odDialSub">ON TARGET</small></div>
+      <div class="od-needle" id="odNeedle"><i></i></div>
+    </div>
+    <div class="od-legend"><span><i class="od-gold"></i> +1 Good</span><span><i class="od-green"></i> +2 Perfect</span></div>
+    <p id="odStatus" class="od-status" role="status" aria-live="polite">Tap when the pointer reaches the colored zone.</p>
+    <button id="stopOverdrive" class="primary od-stop">Stop!</button>
+  </div>
+</div><div class="intercept-panel" id="interceptPanel" role="dialog" aria-labelledby="interceptTitle" hidden>
+  <div class="intercept-card">
+    <span class="intercept-kicker">INCOMING ATTACK</span>
+    <h2 id="interceptTitle">Emergency Intercept</h2>
+    <div class="intercept-threat" id="interceptThreat"></div>
+    <p class="intercept-instruction" id="interceptInstruction" role="status" aria-live="assertive">Wait for green. Tap as soon as it lights up!</p>
+    <button id="interceptTap" class="intercept-tap" type="button">
+      <span class="intercept-shield" aria-hidden="true"><i></i></span>
+      <strong id="interceptSignal">WAIT</strong>
+      <small id="interceptHint">DON’T TAP YET</small>
+    </button>
+    <p class="intercept-note" id="interceptNote">One chance to save this card.</p>
+  </div>
+</div><div class="takeover-panel" id="takeoverPanel" role="dialog" aria-labelledby="takeoverTitle" hidden>
+ <div class="takeover-card">
+  <div class="takeover-kicker">HOSTILE TAKEOVER</div>
+  <h2 id="takeoverTitle">Override target</h2>
+  <p id="takeoverTarget" class="takeover-target"></p>
+  <div id="takeoverSteps" class="takeover-steps" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button id="takeoverTap" class="takeover-tap" type="button" aria-label="Tap when the shrinking ring aligns with the target">
+   <svg class="takeover-radar" viewBox="0 0 220 220" aria-hidden="true">
+    <circle class="takeover-grid" cx="110" cy="110" r="100"/><circle class="takeover-grid" cx="110" cy="110" r="76"/>
+    <path class="takeover-cross" d="M110 3v16M110 201v16M3 110h16M201 110h16"/>
+    <circle id="takeoverBand" class="takeover-band" cx="110" cy="110" r="52" stroke-width="22"/>
+    <circle class="takeover-target-ring" cx="110" cy="110" r="52"/>
+    <circle id="takeoverRing" class="takeover-ring" cx="110" cy="110" r="98"/>
+    <circle class="takeover-core" cx="110" cy="110" r="32"/>
+   </svg>
+   <div class="takeover-center"><strong id="takeoverSignal">READY</strong><small id="takeoverRound">1 / 3</small></div>
+  </button>
+  <p id="takeoverStatus" class="takeover-status" role="status" aria-live="polite">Tap when the moving ring overlaps the target.</p>
+ </div>
+</div><div class="pivot-panel" id="pivotPanel" role="dialog" aria-modal="true" aria-labelledby="pivotTitle" hidden>
+ <div class="pivot-console">
+  <div class="pivot-head"><span>TACTICAL PIVOT</span><strong id="pivotClock" aria-label="Time remaining">6.00s</strong></div>
+  <h2 id="pivotTitle">Rotary lock</h2><p id="pivotCardName" class="pivot-card-name"></p>
+  <div class="pivot-dial">
+   <svg id="pivotSvg" viewBox="0 0 260 260" role="group" aria-label="Drag each of the three rings to align its colored marker with the green target">
+    <circle class="pivot-base" cx="130" cy="130" r="126"/><path class="pivot-cross" d="M6 130H254M130 6V254"/>
+    <g id="pivotRing0" class="pivot-ring pivot-ring-0" tabindex="0" role="slider" aria-label="Outer ring angle" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+  <circle cx="130" cy="130" r="104" class="pivot-track"/>
+  <circle cx="130" cy="130" r="104" class="pivot-ticks"/>
+  <g id="pivotRotor0"><rect x="119" y="14" width="22" height="24" rx="4" class="pivot-marker"/><path d="M124 32 L130 22 L136 32" class="pivot-chevron"/></g>
+  <rect x="117" y="13" width="26" height="26" rx="4" class="pivot-target"/>
+  </g>
+<g id="pivotRing1" class="pivot-ring pivot-ring-1" tabindex="0" role="slider" aria-label="Middle ring angle" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+  <circle cx="130" cy="130" r="72" class="pivot-track"/>
+  <circle cx="130" cy="130" r="72" class="pivot-ticks"/>
+  <g id="pivotRotor1"><rect x="119" y="46" width="22" height="24" rx="4" class="pivot-marker"/><path d="M124 64 L130 54 L136 64" class="pivot-chevron"/></g>
+  <rect x="117" y="45" width="26" height="26" rx="4" class="pivot-target"/>
+  </g>
+<g id="pivotRing2" class="pivot-ring pivot-ring-2" tabindex="0" role="slider" aria-label="Inner ring angle" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+  <circle cx="130" cy="130" r="40" class="pivot-track"/>
+  <circle cx="130" cy="130" r="40" class="pivot-ticks"/>
+  <g id="pivotRotor2"><rect x="119" y="78" width="22" height="24" rx="4" class="pivot-marker"/><path d="M124 96 L130 86 L136 96" class="pivot-chevron"/></g>
+  <rect x="117" y="77" width="26" height="26" rx="4" class="pivot-target"/>
+  </g>
+    <circle class="pivot-core" cx="130" cy="130" r="24"/><text id="pivotCoreText" class="pivot-core-text" x="130" y="129" text-anchor="middle" dominant-baseline="middle">READY</text>
+   </svg>
+  </div>
+  <div id="pivotSteps" class="pivot-steps" aria-label="Rings aligned"><i></i><i></i><i></i></div>
+  <p id="pivotStatus" class="pivot-status" role="status" aria-live="polite">Drag each colored ring to the green target.</p>
+  <div id="pivotChoice" class="pivot-choice" hidden>
+   <button id="pivotLeft" type="button" class="secondary"><strong>↶ Left 90°</strong><small id="pivotLeftArrows"></small></button>
+   <button id="pivotRight" type="button" class="primary"><strong>↷ Right 90°</strong><small id="pivotRightArrows"></small></button>
+  </div>
+ </div>
+</div><div class="result-panel" id="result" hidden><div class="result-card">
+  <div class="result-heading"><h2 id="resultTitle">Victory</h2><span id="resultMark" class="result-mark" aria-hidden="true">✦</span></div>
+  <div class="result-feature">
+    <div class="result-hero"><div class="result-portrait" id="resultPortrait" role="img" aria-label="Featured character"></div></div>
+    <div class="result-summary"><div class="result-score"><span class="result-blue"><strong id="resultBlue">0</strong><small>ACADEMY</small></span><b>:</b><span class="result-red"><strong id="resultRed">0</strong><small>VANGUARD</small></span></div><p id="resultText"></p><p id="resultCampaign" class="result-campaign" hidden></p><p id="resultBond" class="result-bond"></p><p id="resultSave" class="result-save" role="status"></p><button id="resultRetrySave" class="secondary result-retry-save" type="button" hidden>Retry cloud save</button><button type="button" class="secondary result-retry-save" data-open-backup data-pending-backup hidden>Backup save</button><p id="resultQuote" class="result-quote"></p></div>
+  </div>
+  <div class="result-actions"><button class="primary" id="rematch">Play again</button><button class="secondary" id="resultCampaignMap" hidden>Campaign</button><button class="quiet" id="viewBoard">View board</button></div>
+</div></div></section>
+<section class="hand-section"><div class="hand-header"><div class="hand-info"><h2>Hand <span id="handCount">6</span></h2><span id="selectedInfo">Tap to select</span></div><div class="skill-toolbar" role="group" aria-label="Tactical abilities"><button id="overdrive" class="od-arm" aria-pressed="false" title="One timing strike per duel">⚡ Overdrive</button><button id="pivot" class="pivot-arm" type="button" aria-pressed="false" title="Once per duel, rotate one card in your hand">↻ Pivot</button><button id="takeover" class="takeover-arm" type="button" aria-label="Hostile Takeover" aria-pressed="false" title="Available when Vanguard leads by 2 or more">Takeover</button></div></div><div class="hand" id="hand"></div></section>
+<nav class="bottom"><button id="campaign" class="secondary campaign-nav">Campaign</button><button id="collection" class="secondary">Squad</button><button id="recruit" class="secondary recruit-nav">Recruit <span id="ticketCount" class="ticket-count">0/3</span></button><button id="dossiers" class="secondary" aria-label="Character dossiers">Dossiers</button><button id="newGame" class="secondary">New duel</button></nav>
+</section><div id="storageWarning" class="storage-warning" role="status" hidden><span id="storageMessage"></span><button type="button" id="syncSave" class="secondary">Retry save</button><button type="button" data-open-backup class="secondary">Recovery backup</button></div>
+</main>
+</div>
+<dialog id="helpDialog" class="dialog"><div class="dialog-head"><h2>How to play</h2><button class="icon-btn close" aria-label="Close rules">×</button></div><p>Choose a character from your hand, then tap an unoccupied square.</p><div class="rule-card demo" aria-label="A blue 7 with a right-facing arrow captures an adjacent red 5"><div class="mini-slot mine"><span>7</span><b aria-hidden="true">→</b></div><div class="mini-slot rival"><span>5</span></div><b class="rule-arrow">becomes</b><div class="mini-slot mine"><span>7</span><b aria-hidden="true">→</b></div><div class="mini-slot mine"><span>5</span></div></div><ol><li>Every card has <b>power</b> and directional arrows. An arrow also defends that side.</li><li>Your new card attacks only in the directions of its arrows. It captures an adjacent enemy if its attack power is higher.</li><li><b>Flanking:</b> attack an enemy’s edge without an arrow to gain +2 power for that attack. A 7 can flank an 8.</li><li><b>Passives:</b> only A- and S-tier Academy operators have automatic abilities. Tap a card to see its ability; Dossiers explains each one. Passives only work while under Academy control. S-tier Aegis blocks one guaranteed capture, but not a tactical clash.</li><li><b>Clash:</b> if the attack power (including any bonuses) equals the defender’s effective power, play Rock Paper Scissors. Rock beats scissors, scissors beats paper, and paper beats rock. The winner controls the contested card; a tie means choose again.</li><li><b>Overdrive:</b> once per duel, arm the lightning button, select a card, and tap a gold highlighted square. Stop the pointer in gold for +1 power or green for +2. The bonus applies only to that attack. A miss still uses the ability. Equal power still triggers a tactical clash.</li><li><b>Tactical Pivot:</b> once per duel, select a hand card and tap Pivot. Drag three rotary rings to their green targets in six seconds. Choose left or right to rotate the selected card’s arrows 90° for this duel; a failed attempt is spent. Four-way cards cannot use Pivot.</li><li><b>Emergency Intercept:</b> once per duel, if a rival capture would put Vanguard at least 3 cards ahead, wait for the shield to turn green, then tap quickly. A successful reaction blocks one capture. Tap early or late and the attack succeeds.</li><li><b>Hostile Takeover:</b> once per duel, on your turn when behind by at least 2 cards, arm Takeover and tap any red card. After the three-second countdown, land all three shrinking-ring taps to flip it instantly. Missing spends the attempt; you still get your normal placement.</li><li><b>Quick Duel:</b> the rival scales modestly with the number of A- and S-tier cards in your current squad. Campaign difficulty stays fixed.</li><li>Only the newly placed card attacks. Highlighted spaces show flips or clashes.</li><li>Blue and red borders and nameplates show who controls each card. Control the most cards after all 12 are placed to win.</li></ol><button class="primary close">Got it</button></dialog>
+<dialog id="collectionDialog" class="dialog collection-dialog"><div class="dialog-head"><h2>Your squad</h2><button class="icon-btn close" aria-label="Close squad">×</button></div>
+<div class="squad-meta"><span id="ownedCount"></span><span class="elite-limit" id="eliteCount"></span></div>
+<div class="active-squad" id="activeSquad" aria-label="Six active squad members"></div>
+<p class="squad-instruction" id="squadInstruction" role="status">Tap an active card, then choose a recruit to replace it.</p>
+<h3 class="roster-heading">Available recruits</h3><div class="roster" id="roster"></div>
+<p class="save-note">Squad changes take effect in your next duel and save on this device.</p>
+<button class="primary close">Back to duel</button></dialog>
+<dialog id="dossierDialog" class="dialog dossier-dialog" aria-labelledby="dossierTitle">
+ <div class="dialog-head dossier-head"><button type="button" id="dossierBack" class="secondary" hidden>Roster</button><h2 id="dossierTitle">Dossiers</h2><button type="button" class="icon-btn close" aria-label="Close dossiers">×</button></div>
+ <section id="dossierList">
+  <div class="dossier-count"><span id="dossierOwned"></span><span>Academy personnel</span></div>
+  <div id="dossierGrid" class="dossier-grid"></div>
+  <p id="dossierLocked" class="dossier-locked"></p>
+ </section>
+ <section id="dossierDetail" hidden>
+  <div class="dossier-feature" id="dossierFeature">
+   <div class="dossier-identity">
+    <div id="dossierArt" class="dossier-art" role="img"></div>
+    <div class="dossier-overlay"><span id="dossierRank"></span><div><h3 id="dossierName"></h3><span id="dossierJob"></span></div><button id="dossierGallery" class="secondary dossier-gallery-link" type="button">View gallery</button></div>
+   </div>
+   <div id="dossierPoses" class="dossier-poses" role="group" aria-label="Combat portrait states"></div>
+  </div>
+  <div class="dossier-info"><div><span>AGE</span><strong id="dossierAge"></strong></div><div><span>POWER</span><strong id="dossierPower"></strong></div><div><span>ATTACK</span><strong id="dossierArrows"></strong></div></div>
+  <div id="dossierPassive" class="dossier-passive" hidden><span id="dossierPassiveIcon" aria-hidden="true"></span><div><strong id="dossierPassiveName"></strong><p id="dossierPassiveDescription"></p></div></div>
+  <p id="dossierQuote" class="dossier-quote"></p>
+  <section class="bond-panel" aria-label="Operator bond">
+   <div class="bond-header"><div><span class="bond-label">BOND LEVEL <strong id="bondLevel"></strong></span><h4 id="bondName"></h4></div><strong id="bondXP" class="bond-xp"></strong></div>
+   <div class="bond-track" id="bondTrack" role="progressbar" aria-label="Total bond progress" aria-valuemin="0" aria-valuemax="100"><i id="bondFill"></i></div>
+   <p id="bondNext" class="bond-next"></p>
+   <p id="bondGreeting" class="bond-greeting" hidden></p>
+   <details class="bond-milestones"><summary>Bond rewards</summary><div id="bondRewards"></div><p>+3 XP for a win · +1 XP for a loss or draw. Your deployed home operator earns +1 extra XP per win. Optional Comms conversations earn additional bond XP. Cosmetic rewards only.</p></details>
+  </section>
+  <div class="dossier-bio"><h4>Personality</h4><p id="dossierTraits" class="dossier-traits"></p><p id="dossierBio"></p><h4>Off-duty interests</h4><p id="dossierLikes"></p></div>
+  <div class="dossier-record"><h4>Battle record</h4><div class="record-grid" id="dossierRecords"></div><p class="record-note">Records include completed duels since dossiers launched.</p></div>
+  <section id="wardrobe" class="wardrobe" hidden aria-label="Operator wardrobe">
+   <div class="wardrobe-head"><strong>Field uniform</strong><small id="wardrobeStatus"></small></div>
+   <div class="wardrobe-options"><button id="defaultOutfit" class="wardrobe-option" type="button"><span>Standard uniform</span></button><button id="campaignOutfit" class="wardrobe-option" type="button"><span id="campaignOutfitName"></span></button></div>
+  </section>
+  <div class="dossier-nav"><button type="button" class="secondary" id="dossierPrev">Previous</button><button type="button" class="secondary" id="dossierNext">Next operator</button></div>
+ </section>
+</dialog>
+<dialog id="galleryDialog" class="dialog gallery-dialog" aria-labelledby="galleryTitle">
+ <div class="dialog-head gallery-head"><div><h2 id="galleryTitle">Gallery</h2><span id="galleryCount" role="status"></span></div><button type="button" class="icon-btn close" aria-label="Close gallery">×</button></div>
+ <div class="gallery-filters"><div id="galleryCategories" class="gallery-tabs" role="group" aria-label="Artwork category"><button type="button" data-category="all" aria-pressed="true">All</button><button type="button" data-category="selfie" aria-pressed="false">Selfies</button><button type="button" data-category="off-duty" aria-pressed="false">Off duty</button><button type="button" data-category="outfit" aria-pressed="false">Costumes</button></div><label class="gallery-operator-label" for="galleryOperator">Operator <select id="galleryOperator"><option value="all">All operators</option></select></label></div>
+ <div id="galleryGrid" class="gallery-grid"></div><p id="galleryEmpty" class="gallery-empty" hidden></p>
+</dialog>
+<dialog id="dossierArtDialog" class="dialog art-viewer" aria-label="Full artwork"><div class="art-viewer-head"><span id="artViewerName"></span><button type="button" class="icon-btn close" aria-label="Close artwork">×</button></div><div id="artViewerContent"></div></dialog>
+<dialog id="recruitDialog" class="dialog recruit-dialog"><div class="dialog-head"><h2>Recruitment</h2><button class="icon-btn close" aria-label="Close recruitment">×</button></div>
+<div id="recruitReady">
+  <div class="recruit-balance"><div><span class="balance-label">RECRUITMENT TICKETS</span><strong id="recruitTickets">0</strong></div><span class="recruit-cost">3 per recruit</span></div>
+  <div class="ticket-meter" id="ticketMeter" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="recruit-silhouette" aria-hidden="true"><span>?</span><i></i></div>
+  <p id="recruitStatus" role="status"></p><p id="recruitSaveStatus" class="save-status" role="status"></p><button id="retryReadySave" class="secondary" type="button" hidden>Retry save</button><button type="button" class="secondary result-retry-save" data-open-backup data-pending-backup hidden>Backup save</button><p id="lastPullReceipt" class="pull-receipt" hidden></p><button type="button" id="reviewRecruit" class="secondary" hidden>Review last recruit</button>
+  <button class="primary recruit-pull" id="pullRecruit">Recruit · 3 tickets</button>
+  <div class="recruit-odds"><span>B <b>65%</b></span><span>A <b>30%</b></span><span class="gold">S <b>5%</b></span></div>
+  <div class="pity-line" id="pityLine"></div>
+  <p class="recruit-note">Win a duel to earn 1 ticket. Duplicates return 1 ticket. Every 10th recruit guarantees a new S-tier ace if any remain.</p>
+</div>
+<div id="recruitReveal" class="recruit-reveal" hidden aria-live="polite">
+ <div id="revealTier" class="reveal-tier"></div>
+ <div class="reveal-art" id="revealArt" role="img"><img id="revealArtImage" alt="" hidden decoding="async"></div>
+ <div class="reveal-copy"><span id="revealLabel"></span><h3 id="revealName"></h3><p id="revealQuote"></p><p id="revealStats"></p><p id="revealPassive" class="reveal-passive" hidden></p></div>
+ <p id="revealSave" class="save-status" role="status"></p><button class="secondary" id="retryRevealSave" hidden>Retry save</button><button type="button" class="secondary result-retry-save" data-open-backup data-pending-backup hidden>Backup save</button><button class="primary" id="revealContinue">Continue</button>
+ <button class="secondary" id="revealDossier">View dossier</button>
+ <button class="secondary" id="revealSquad">Open squad</button>
+</div>
+</dialog>
+<dialog id="campaignDialog" class="dialog campaign-dialog" aria-labelledby="campaignTitle">
+ <div class="dialog-head"><h2 id="campaignTitle">Campaign</h2><button class="icon-btn close" type="button" aria-label="Close campaign">×</button></div>
+ <div class="campaign-summary"><div><strong id="campaignClears">0 / 25</strong><span>Missions cleared</span></div><div><strong id="campaignStars">0 / 75</strong><span>Stars earned</span></div></div>
+ <div class="campaign-track"><i id="campaignFill"></i></div>
+ <div class="campaign-tabs" id="campaignTabs" role="group" aria-label="Campaign chapters"></div>
+ <section id="campaignChapter" class="campaign-chapter"></section>
+ <div class="chapter-story-buttons"><button class="secondary" id="chapterBrief" type="button">Chapter briefing</button><button class="secondary" id="chapterDebrief" type="button" hidden>Chapter debrief</button></div>
+ <div id="mapBossIntel" class="map-boss-intel"></div>
+ <div class="campaign-missions" id="campaignMissions"></div>
+ <div class="campaign-rewards" id="campaignRewards"></div>
+ <div class="campaign-finale" id="campaignFinale"></div>
+ <p class="campaign-note">First clears: regular mission +2 tickets · boss +5 tickets. Replays pay the standard 1 ticket for a win. Stars accumulate across attempts: win · control 8 cards · land any timing event.</p>
+ <p class="save-status" id="campaignSave" role="status"></p><button class="secondary" id="campaignRetry" type="button" hidden>Retry save</button><button type="button" class="secondary result-retry-save" data-open-backup data-pending-backup hidden>Backup save</button>
+ <button class="primary close">Back to duel</button>
+</dialog>
+<dialog id="restartDialog" class="dialog"><div class="dialog-head"><h2>Start a new duel?</h2><button class="icon-btn close" aria-label="Cancel">×</button></div><p id="restartMessage">Your current match will be abandoned.</p><div class="dialog-actions"><button class="secondary close">Keep playing</button><button id="confirmRestart" class="primary">New duel</button></div></dialog>
+<dialog id="homeOperatorDialog" class="dialog dossier-dialog" aria-labelledby="homePickerTitle">
+ <div class="dialog-head"><h2 id="homePickerTitle">Select home operator</h2><button class="icon-btn close" aria-label="Close operator selection">×</button></div>
+ <p>Choose any recruited operator. She appears in headquarters and earns +1 extra bond XP for each win when deployed.</p>
+ <div id="homeRoster" class="dossier-grid home-roster"></div>
+ <p id="homePickStatus" class="save-status" role="status"></p>
+</dialog>
+<dialog id="storyDialog" class="dialog story-dialog" aria-labelledby="storyTitle">
+ <div class="dialog-head"><h2 id="storyTitle"></h2><button class="icon-btn close" aria-label="Close briefing">×</button></div>
+ <div id="storyBackdrop" class="story-backdrop"><span id="storySubtitle"></span></div>
+ <section id="storyLines" class="story-lines"></section>
+ <section id="storyBossIntel" class="story-boss-intel" hidden><img id="storyBossImage" alt=""><div><span>BOSS INTEL</span><h3 id="storyBossName"></h3><strong id="storyBossAbility"></strong><p id="storyBossDescription"></p></div></section>
+ <button class="primary" id="storyContinue" type="button">Continue</button>
+</dialog>
+<dialog id="bossAlertDialog" class="dialog boss-alert-dialog" aria-labelledby="bossAlertTitle">
+ <div class="boss-alert-title"><span>! BOSS ABILITY ACTIVATED</span><h2 id="bossAlertTitle"></h2></div>
+ <img id="bossAlertImage" alt="">
+ <strong id="bossAlertAbility"></strong><p id="bossAlertText"></p>
+ <button class="primary" id="bossAlertConfirm" type="button">Continue</button>
+</dialog>
+<dialog id="commsDialog" class="dialog comms-dialog" aria-labelledby="commsTitle">
+ <header class="comms-header">
+  <button id="commsBack" class="comms-back icon-btn" type="button" aria-label="Back" hidden>‹</button>
+  <img id="commsHeaderAvatar" class="comms-avatar" alt="" hidden>
+  <div class="comms-heading"><h2 id="commsTitle">Comms</h2><span id="commsSubtitle">Private messages</span></div>
+  <button class="icon-btn close" type="button" aria-label="Close Comms">×</button>
+ </header>
+ <section id="commsInbox" class="comms-pane comms-inbox"><div id="commsRoster"></div></section>
+ <section id="commsOperator" class="comms-pane" hidden><div class="comms-summary"><div><strong id="commsBond"></strong><small id="commsTotalXP"></small></div><span id="commsCompleted"></span></div><div id="commsThreads"></div></section>
+ <section id="commsChat" class="comms-chat" hidden>
+  <div class="comms-chat-meta"><span id="commsTopic"></span><strong id="commsReward"></strong></div>
+  <div id="commsMessages" class="comms-messages" role="log" aria-label="Message history" aria-live="polite"></div>
+  <div id="commsResponses" class="comms-responses" aria-label="Choose a reply"></div>
+  <div id="commsReceipt" class="comms-receipt" role="status" hidden></div>
+ </section>
+ <footer class="comms-footer"><span id="commsSaveStatus" role="status"></span><button id="commsRetry" class="secondary" type="button" hidden>Retry save</button><button type="button" class="secondary result-retry-save" data-open-backup data-pending-backup hidden>Backup save</button></footer>
+</dialog>
+<dialog id="commsPhotoDialog" class="dialog comms-photo-dialog" aria-labelledby="commsPhotoTitle"><div class="comms-photo-head"><h2 id="commsPhotoTitle">Photo</h2><button type="button" class="icon-btn close" aria-label="Close photo">×</button></div><img id="commsPhotoFull" alt=""></dialog>
+<dialog id="backupDialog" class="dialog backup-dialog"><div class="dialog-head"><h2>Save recovery</h2><button class="icon-btn close" aria-label="Close backup">×</button></div><p id="backupStatus" role="status"></p><textarea id="backupText" rows="7" spellcheck="false" aria-label="Backup recovery text"></textarea><div class="backup-buttons"><button id="copyBackup" class="primary">Copy backup</button><button id="downloadBackup" class="secondary">Download backup</button><button id="restoreBackup" class="secondary">Restore pasted backup</button></div></dialog>
+<dialog id="audioDialog" class="dialog audio-dialog" aria-labelledby="audioTitle"><div class="dialog-head"><h2 id="audioTitle">Audio settings</h2><button class="icon-btn close" type="button" aria-label="Close audio settings">×</button></div>
+<div class="audio-setting"><label for="musicVolume">Background music</label><output id="musicPercent" for="musicVolume">32%</output><input type="range" id="musicVolume" min="0" max="100" step="1" value="32"></div>
+<div class="audio-setting"><label for="sfxVolume">Sound effects</label><output id="sfxPercent" for="sfxVolume">100%</output><input type="range" id="sfxVolume" min="0" max="100" step="1" value="100"></div>
+<button class="primary close" type="button">Done</button></dialog>
+<script src="native-save.js"></script><script src="art-cache.js?v=40"></script><script src="game.js?v=40"></script><script src="campaign.js?v=40"></script><script src="comms-extra.js?v=40"></script><script src="comms-finale.js?v=40"></script><script src="comms-veteran.js?v=40"></script><script src="comms.js?v=40"></script><script src="progression.js?v=40"></script><script src="save.js?v=40"></script><script src="sound.js?v=46"></script><script src="music.js?v=46"></script><script src="presentation.js?v=44"></script><script src="dossiers.js?v=40"></script><script src="bond.js?v=40"></script><script src="gallery.js?v=40"></script><script src="ui.js?v=46"></script>
+</body></html>

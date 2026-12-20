@@ -17,10 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Set up Android SDK command-line tools
-        uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Locate and prepare the runner Android SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          ls "$SDK_ROOT/platforms" "$SDK_ROOT/build-tools"
+          if [ ! -f "$SDK_ROOT/platforms/android-35/android.jar" ] || [ ! -f "$SDK_ROOT/build-tools/35.0.0/lib/apksigner.jar" ]; then
+            JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          test -f "$SDK_ROOT/platforms/android-35/android.jar"
+          test -f "$SDK_ROOT/build-tools/35.0.0/lib/apksigner.jar"
       - name: Restore and verify bundled media
         run: python3 tools/unpack_assets.py
       - name: Verify gameplay and offline saves
